@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>Transcripts vidéo</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <aside class="panneau">
+    <form id="saisie" class="saisie">
+      <h1><button id="accueil-lien" type="button" title="Revenir à l'accueil"><img src="logo.svg" alt="" width="36" height="36">Transcripts vidéo</button></h1>
+      <label for="liens">Liens de vidéos, de chaînes ou de pages web</label>
+      <textarea id="liens" rows="1" spellcheck="false" autofocus
+                placeholder="Colle un ou plusieurs liens ici"></textarea>
+      <p id="bilan" class="bilan" aria-live="polite"></p>
+      <ul id="refus" class="refus"></ul>
+      <div class="boutons">
+        <button id="recuperer" class="principal" type="submit" disabled>Récupérer</button>
+        <button id="fichiers" type="button">Choisir des vidéos du PC</button>
+      </div>
+    </form>
+
+    <div class="onglets">
+      <button id="o-file" aria-pressed="true">En cours <span id="n-file"></span></button>
+      <button id="o-textes" aria-pressed="false">Textes <span id="n-textes"></span></button>
+    </div>
+
+    <div id="p-file" class="listes">
+      <div id="pause" class="pause" hidden>
+        <p id="pause-texte"></p>
+        <button id="reprendre">Réessayer maintenant</button>
+      </div>
+      <p id="rien" class="aucun">Aucune vidéo en cours. Colle un lien ci-dessus pour commencer.</p>
+      <div id="echecs" hidden>
+        <header><h2 id="titre-echecs">Échecs</h2><span class="actions"><button id="tout-relancer" class="lien">Tout réessayer</button>
+          <button id="oublier" class="lien">Tout retirer</button></span></header>
+        <ul id="taches-echec" class="taches"></ul>
+      </div>
+      <header id="t-entete"><h2>À suivre</h2><button id="gerer" class="lien" hidden>Gérer la liste</button></header>
+      <ul id="taches" class="taches"></ul>
+      <p id="reste" class="reste" hidden></p>
+    </div>
+
+    <div id="p-textes" class="listes" hidden>
+      <div class="recherche">
+        <input id="filtre" type="search" placeholder="Chercher un titre ou une chaîne" aria-label="Chercher un titre ou une chaîne">
+        <p id="trouves" role="status"></p>
+      </div>
+      <ul id="enregistres"></ul>
+      <p id="aucun" class="aucun" hidden></p>
+    </div>
+
+    <footer>
+      <div class="depose">
+        <p>Textes déposés dans <button id="dossier" class="lien" type="button"></button></p>
+        <button id="d-changer" type="button">Changer</button>
+      </div>
+      <p id="d-message" class="d-message" role="status"></p>
+    </footer>
+  </aside>
+
+  <main id="lecture" tabindex="-1">
+    <article id="transcript" hidden>
+      <h2 id="t-titre"></h2>
+      <p id="t-infos" class="infos"></p>
+      <div class="boutons">
+        <button id="t-copier">Copier le texte</button>
+        <button id="t-video">Voir la vidéo</button>
+        <button id="t-fichier">Ouvrir le fichier</button>
+        <span id="t-message" class="message" role="status"></span>
+      </div>
+      <div id="t-texte" class="texte"></div>
+    </article>
+
+    <article id="file" class="cochable" hidden>
+      <h2 id="f-titre"></h2>
+      <p class="infos">Le programme suit cet ordre. Coche des vidéos pour les faire passer en premier ou les retirer.</p>
+      <div class="boutons">
+        <button id="f-devant" class="valider">Passer en premier</button>
+        <button id="f-retirer">Retirer</button>
+        <button id="f-fermer">Fermer</button>
+      </div>
+      <div class="outils">
+        <input id="f-filtre" type="search" placeholder="Chercher dans les titres" aria-label="Chercher dans les titres">
+        <button id="f-tout"></button>
+      </div>
+      <ul id="f-liste"></ul>
+    </article>
+
+    <article id="choix" class="cochable" hidden>
+      <h2 id="c-titre"></h2>
+      <p id="c-infos" class="infos" role="status"></p>
+      <ul id="c-erreurs" class="erreurs"></ul>
+      <div class="boutons">
+        <button id="c-valider" class="valider"></button>
+        <button id="c-annuler">Annuler</button>
+      </div>
+      <div id="c-outils" class="outils">
+        <input id="c-filtre" type="search" placeholder="Chercher dans les titres" aria-label="Chercher dans les titres">
+        <button id="c-tout"></button>
+      </div>
+      <div id="c-groupes"></div>
+    </article>
+
+    <div id="accueil" class="accueil">
+      <section id="bord" hidden>
+        <h2 id="b-titre"></h2>
+        <p id="b-infos" class="infos"></p>
+        <div class="boutons"><button id="b-gerer">Gérer la liste</button></div>
+        <h3>Tes textes par chaîne</h3>
+        <ul id="b-chaines" class="chaines"></ul>
+      </section>
+      <details id="aide" open hidden>
+      <summary>Ce que tu peux transcrire</summary>
+      <dl>
+        <dt>YouTube</dt>
+        <dd>Le programme recopie les sous-titres de la vidéo. Une vidéo sans sous-titres n'est pas prise en charge.</dd>
+        <dt>Chaîne entière</dt>
+        <dd>Colle le lien d'une chaîne, d'une playlist ou d'une page web. Tu verras toutes ses vidéos avant de lancer.</dd>
+        <dt>X et LinkedIn</dt>
+        <dd>Il faut une publication visible sans compte. Si elle n'a pas de sous-titres, le son est transcrit sur ce PC.</dd>
+        <dt>Vidéo du PC</dt>
+        <dd>Dépose le fichier dans cette fenêtre. Le son est transcrit ici, rien n'est envoyé sur internet.</dd>
+        <dt>Durée</dt>
+        <dd>Avec ta carte graphique, transcrire le son prend environ un quart du temps de la vidéo. Tu peux continuer à utiliser le PC et le programme pendant ce temps.</dd>
+      </dl>
+      </details>
+    </div>
+  </main>
+
+  <div id="direct" class="direct" hidden>
+    <p id="direct-phrase"></p>
+    <p id="direct-infos"></p>
+  </div>
+  <div id="depot" class="depot" hidden><p>Dépose tes vidéos ici</p></div>
+  <script src="app.js"></script>
+</body>
+</html>

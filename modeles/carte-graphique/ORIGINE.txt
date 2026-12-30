@@ -1,0 +1,8 @@
+Moteur de transcription pour carte graphique NVIDIA (facultatif : sans ce dossier, le processeur prend le relais).
+
+- whisper.cpp, version b5454 du 2026-10-06, licence MIT
+  https://github.com/ggml-org/whisper.cpp/releases/download/b5454/whisper-bin-win-cuda-11.8.0-x64.zip
+  SHA-256 e81c86c542be6e3d7b7245392d4e1c52ab6e5c61dbe38721754bc0ab59d4d027
+- cublas64_11.dll et cublasLt64_11.dll : NVIDIA cuBLAS 11.11.3.6, licence proprietaire NVIDIA (jointe)
+  https://pypi.org/project/nvidia-cublas-cu11/11.11.3.6/
+  SHA-256 6ab12b1302bef8ac1ff4414edd1c059e57f4833abef9151683fb8f4de25900be

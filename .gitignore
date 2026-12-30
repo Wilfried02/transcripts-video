@@ -1,0 +1,17 @@
+# Bibliothèques Python, réinstallées par transcripts.cmd
+.venv/
+__pycache__/
+
+# Modèles et moteurs de transcription (1,7 Go) : trop gros pour GitHub, voir README.md
+modeles/*
+!modeles/carte-graphique/
+modeles/carte-graphique/*
+!modeles/carte-graphique/ORIGINE.txt
+
+# Données de l'utilisateur
+en-attente.json
+reglages.json
+erreurs.log
+
+# Raccourci Windows : contient des chemins propres à ce PC
+*.lnk

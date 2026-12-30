@@ -1,0 +1,79 @@
+TRANSCRIPTS VIDÉO - MODE D'EMPLOI
+
+1. Double-clique sur « transcripts.cmd » (dans ce dossier).
+2. Colle un ou plusieurs liens YouTube, X ou LinkedIn, puis clique sur
+   « Récupérer ». Pour une vidéo de ton PC, dépose le fichier dans la fenêtre
+   ou clique sur « Choisir des vidéos du PC ».
+3. Chaque texte terminé apparaît dans l'onglet « Textes ». Clique dessus pour le
+   lire. Un clic sur un minutage ouvre la vidéo (au bon moment sur YouTube).
+
+Les fichiers .txt sont dans le dossier « transcripts » du projet. Pour les déposer
+ailleurs, clique sur « Changer » à côté de « Textes déposés dans ». Les vidéos en
+attente iront aussi dans le nouveau dossier ; les anciens textes ne bougent pas, et
+le programme ne reconnaît comme « déjà enregistrées » que celles du dossier choisi.
+
+GÉRER LES VIDÉOS EN ATTENTE
+« Gérer la liste » montre toutes les vidéos en attente. Coche celles qui comptent le
+plus et clique sur « Passer en premier », ou retire celles dont tu n'as pas besoin :
+c'est le moyen le plus sûr de finir plus vite quand YouTube bloque.
+
+TOUTE UNE CHAÎNE, UNE PLAYLIST OU UNE PAGE WEB
+1. Colle le lien de la chaîne, de la playlist ou de la page, puis clique sur
+   « Voir les vidéos ».
+2. La liste s'affiche, tout est coché. Décoche ce que tu ne veux pas. Les vidéos
+   déjà enregistrées sont grisées : tu peux recoller la même chaîne plus tard
+   pour ne prendre que les nouvelles.
+3. Clique sur « Récupérer » et laisse la fenêtre ouverte. Compte environ une
+   minute par vidéo : au-delà de cinq, le programme va lentement exprès, car
+   YouTube bloque ceux qui vont trop vite. S'il bloque quand même, le programme
+   attend une demi-heure ou plus, puis reprend tout seul là où il en était.
+- Pour un seul onglet d'une chaîne, colle son lien : .../videos, .../shorts ou
+  .../streams (les directs).
+- Un lien de vidéo ouvert depuis une playlist ne prend que cette vidéo. Pour la
+  playlist entière, colle le lien .../playlist?list=...
+- Page web : le programme relève les liens YouTube, X et LinkedIn écrits dans la
+  page. Il ne voit pas ceux qui n'apparaissent qu'après connexion ou en défilant.
+- La liste des publications d'un compte X ou LinkedIn n'est pas accessible sans
+  compte : colle les liens des publications.
+
+D'OÙ VIENT LE TEXTE
+- YouTube : les sous-titres de la vidéo. Manuels en français, puis manuels en
+  anglais, puis automatiques dans la langue parlée. Une vidéo sans sous-titres
+  n'est pas prise en charge.
+- X et LinkedIn : les sous-titres de la publication. S'il n'y en a pas, le son
+  est téléchargé, transcrit sur ce PC, puis effacé. Il faut une publication
+  visible sans compte.
+- Vidéos du PC : le son est transcrit sur ce PC. Rien n'est envoyé.
+La ligne « Langue : » de chaque fichier dit d'où vient le texte.
+
+DURÉE
+YouTube, et les publications avec sous-titres : quelques secondes.
+Sinon, le son est transcrit par ta carte graphique NVIDIA, en un quart du temps
+de la vidéo environ (55 s ou moins mesurées pour 221 s de son). Le tout premier
+essai après un démarrage du PC peut être plus lent. Si la carte ne répond pas,
+le processeur prend le relais tout seul : compte alors environ 1 h 15 de calcul
+pour une heure. Le temps restant s'affiche. Garde la fenêtre ouverte : une
+transcription interrompue recommence du début.
+
+ATTENTION
+- Un texte automatique contient des erreurs, surtout sur les noms, les chiffres
+  et les mots techniques. Elles sont laissées telles quelles.
+- Dans un passage sans parole (musique, silence), la transcription sur ce PC
+  peut inventer une phrase. Vérifie dans la vidéo avant de citer un passage.
+- Des sous-titres français manuels sur une vidéo dans une autre langue sont une
+  traduction faite par la chaîne.
+- Après une heure, les minutes continuent : [75:30] veut dire 1 h 15 min 30 s.
+- Une vidéo du PC sans date de tournage a pour date « inconnue ».
+
+SI ÇA NE MARCHE PAS
+- « YouTube limite les demandes » : le programme attend, puis réessaie tout seul
+  (30 minutes, puis 1 h, 2 h, 4 h). Laisse la fenêtre ouverte. Si tu la fermes,
+  les vidéos en attente seront reprises à la prochaine ouverture.
+- Un site échoue plusieurs jours de suite : il a sans doute changé. Ferme la
+  fenêtre, supprime le dossier « .venv » qui est ici, puis relance
+  « transcripts.cmd » : il installe les dernières versions.
+- Le détail technique des échecs est noté dans « erreurs.log », à côté de ce
+  fichier : utile à montrer si une panne dure.
+- Ne supprime pas le dossier « modeles » (1,8 Go). S'il manque, le programme
+  télécharge de nouveau le module de transcription (574 Mo), mais pas la partie
+  « carte-graphique » : il utilisera alors le processeur, plus lent.
