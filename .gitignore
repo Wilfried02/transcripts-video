@@ -1,5 +1,7 @@
 # Bibliothèques Python, réinstallées par transcripts.cmd
 .venv/
+.fabrication/
+executable/
 __pycache__/
 
 # Modèles et moteurs de transcription (1,7 Go) : trop gros pour GitHub, voir README.md
@@ -15,3 +17,6 @@ erreurs.log
 
 # Raccourci Windows : contient des chemins propres à ce PC
 *.lnk
+
+# Liste d'attente gardée en secours
+en-attente.*.json

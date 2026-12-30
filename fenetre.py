@@ -13,16 +13,16 @@ from pathlib import Path
 import coeur
 from atelier import Atelier
 
-ICI = Path(__file__).resolve().parent
-DOSSIER = ICI.parents[1] / "transcripts"
-MEMOIRE = ICI / "en-attente.json"
-REGLAGES = ICI / "reglages.json"
-LOGO = ICI / "interface" / "logo.ico"
+INTERFACE = coeur.RESSOURCES / "interface"
+DOSSIER = (coeur.PROGRAMME if coeur.EXECUTABLE else coeur.PROGRAMME.parents[1]) / "transcripts"
+MEMOIRE = coeur.PROGRAMME / "en-attente.json"
+REGLAGES = coeur.PROGRAMME / "reglages.json"
+LOGO = INTERFACE / "logo.ico"
 TITRE = "Transcripts vidéo"
 
 
 def dossier_choisi():
-    """Le dossier choisi par l'utilisateur, sinon « transcripts » dans le projet."""
+    """Le dossier choisi par l'utilisateur, sinon « transcripts »."""
     try:
         return Path(json.loads(REGLAGES.read_text(encoding="utf-8"))["dossier"])
     except (OSError, ValueError, KeyError, TypeError):
@@ -258,7 +258,7 @@ def principal():
     atelier = Atelier(dossier_choisi(), MEMOIRE)
     pont = Pont(atelier)
     fenetre = webview.create_window(
-        TITRE, url=(ICI / "interface" / "index.html").as_uri(), js_api=pont,
+        TITRE, url=(INTERFACE / "index.html").as_uri(), js_api=pont,
         width=1180, height=780, min_size=(860, 560), background_color="#FFFFFF", text_select=True)
     pont._fenetre = fenetre
 
@@ -276,7 +276,11 @@ def principal():
 
 
 if __name__ == "__main__":
-    if not _deja_ouverte():
+    if sys.argv[1:2] == ["--processeur"]:  # l'exécutable se relance lui-même pour transcrire
+        import vocal
+
+        vocal.avec_le_processeur(sys.argv[2])
+    elif not _deja_ouverte():
         try:
             principal()
             # Une page encore en cours de lecture garderait le programme ouvert, sans fenêtre.

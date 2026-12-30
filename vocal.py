@@ -18,9 +18,10 @@ import tempfile
 import threading
 from pathlib import Path
 
+import coeur
 from coeur import Echec
 
-MODELE = Path(__file__).resolve().parent / "modeles" / "ggml-large-v3-turbo-q5_0.bin"
+MODELE = coeur.PROGRAMME / "modeles" / "ggml-large-v3-turbo-q5_0.bin"
 # Version figée : le contenu reçu est comparé à cette empreinte avant d'être utilisé.
 URL_MODELE = ("https://huggingface.co/ggerganov/whisper.cpp/resolve/"
               "5359861c739e955e79d9a303bcbc70fb988958b1/ggml-large-v3-turbo-q5_0.bin")
@@ -28,6 +29,9 @@ TAILLE_MODELE = 574041195
 EMPREINTE_MODELE = "394221709cd5ad1f40c46e6031ca61bce88931e6e088c188294c6d5a55ffa7e2"
 
 CARTE_GRAPHIQUE = MODELE.parent / "carte-graphique" / "whisper-cli.exe"
+
+# L'exécutable apporte son propre ffmpeg ; sinon, c'est celui du PC qui sert.
+os.environ["PATH"] = f"{coeur.PROGRAMME / 'ffmpeg'}{os.pathsep}{os.environ.get('PATH', '')}"
 
 FREQUENCE = 16000  # échantillons par seconde attendus par Whisper
 OCTETS_PAR_SECONDE = FREQUENCE * 2
@@ -127,9 +131,13 @@ def _moteurs(son):
     """Les commandes à essayer, de la plus rapide à la plus sûre."""
     if CARTE_GRAPHIQUE.exists():
         # -mc 0 : chaque passage est écouté sans se fier au précédent, ce qui évite les répétitions.
-        yield [str(CARTE_GRAPHIQUE), "-m", str(MODELE), "-f", str(son), "-l", "auto", "-mc", "0",
+        # Le modèle est donné par son seul nom : whisper-cli lit mal les chemins accentués.
+        yield [str(CARTE_GRAPHIQUE), "-m", MODELE.name, "-f", str(son), "-l", "auto", "-mc", "0",
                "-t", str(FILS)]
-    yield [sys.executable, str(Path(__file__).resolve()), str(son)]
+    if coeur.EXECUTABLE:
+        yield [sys.executable, "--processeur", str(son)]
+    else:
+        yield [sys.executable, str(Path(__file__).resolve()), str(son)]
 
 
 def _secondes(h, m, s, ms):
@@ -140,7 +148,7 @@ def _suivre(commande, duree, avance):
     """Lance un moteur et lit ses phrases au fur et à mesure ; None s'il échoue."""
     global _processus
     processus = _processus = subprocess.Popen(
-        commande, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+        commande, cwd=MODELE.parent, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
         encoding="utf-8", errors="replace", creationflags=_sans_fenetre(),
         env={**os.environ, "PYTHONIOENCODING": "utf-8"})
     langue, phrases = None, []
@@ -186,8 +194,11 @@ def _heure(centiemes):
     return f"{centiemes // 360000:02d}:{centiemes // 6000 % 60:02d}:{centiemes // 100 % 60:02d}.{centiemes % 100:02d}0"
 
 
-def _avec_le_processeur(son):
+def avec_le_processeur(son):
     """Écrit les phrases exactement comme whisper-cli."""
+    if sys.stdout is None:  # exécutable sans console
+        sys.stdout = open(1, "w", closefd=False)
+    sys.stdout.reconfigure(encoding="utf-8")
     import _pywhispercpp
     from pywhispercpp.model import Model
 
@@ -200,4 +211,4 @@ def _avec_le_processeur(son):
 
 
 if __name__ == "__main__":
-    _avec_le_processeur(sys.argv[1])
+    avec_le_processeur(sys.argv[1])

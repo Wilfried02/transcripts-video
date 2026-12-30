@@ -1,14 +1,16 @@
 TRANSCRIPTS VIDÉO - MODE D'EMPLOI
 
-1. Double-clique sur « transcripts.cmd » (dans ce dossier).
+1. Double-clique sur « Transcripts video.exe ». Garde-le dans son dossier, avec
+   tout ce qui l'entoure : seul, il ne marche pas. Pour l'avoir sur le bureau :
+   clic droit, Afficher plus d'options, Envoyer vers, Bureau (créer un raccourci).
+   (Version Python : double-clique sur « transcripts.cmd ».)
 2. Colle un ou plusieurs liens YouTube, X ou LinkedIn, puis clique sur
    « Récupérer ». Pour une vidéo de ton PC, dépose le fichier dans la fenêtre
    ou clique sur « Choisir des vidéos du PC ».
 3. Chaque texte terminé apparaît dans l'onglet « Textes ». Clique dessus pour le
    lire. Un clic sur un minutage ouvre la vidéo (au bon moment sur YouTube).
 
-Les fichiers .txt sont dans le dossier « transcripts » du projet. Pour les déposer
-ailleurs, clique sur « Changer » à côté de « Textes déposés dans ». Les vidéos en
+Le dossier des fichiers .txt est écrit en bas à gauche. Pour les déposer ailleurs, clique sur « Changer » à côté de « Textes déposés dans ». Les vidéos en
 attente iront aussi dans le nouveau dossier ; les anciens textes ne bougent pas, et
 le programme ne reconnaît comme « déjà enregistrées » que celles du dossier choisi.
 
@@ -69,8 +71,8 @@ SI ÇA NE MARCHE PAS
 - « YouTube limite les demandes » : le programme attend, puis réessaie tout seul
   (30 minutes, puis 1 h, 2 h, 4 h). Laisse la fenêtre ouverte. Si tu la fermes,
   les vidéos en attente seront reprises à la prochaine ouverture.
-- Un site échoue plusieurs jours de suite : il a sans doute changé. Ferme la
-  fenêtre, supprime le dossier « .venv » qui est ici, puis relance
+- Un site échoue plusieurs jours de suite : il a sans doute changé.
+  Il faut alors une nouvelle version du .exe. Version Python : ferme la fenêtre, supprime le dossier « .venv » qui est ici, puis relance
   « transcripts.cmd » : il installe les dernières versions.
 - Le détail technique des échecs est noté dans « erreurs.log », à côté de ce
   fichier : utile à montrer si une panne dure.

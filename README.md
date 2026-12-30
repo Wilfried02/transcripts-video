@@ -16,6 +16,17 @@ Le mode d'emploi est dans [LISEZ-MOI.txt](LISEZ-MOI.txt).
 
 Sans autre choix, les textes vont dans un dossier `transcripts`, deux niveaux au-dessus de celui-ci.
 
+## Fabriquer l'exécutable Windows
+
+```
+.venv\Scripts\python.exe -m pip install --target .fabrication pyinstaller
+.venv\Scripts\python.exe construire.py
+```
+
+Le résultat est le dossier `executable/Transcripts video` (2,2 Go avec les modèles et ffmpeg). Il
+marche sans Python. Une nouvelle fabrication garde les réglages, la liste d'attente et les textes.
+Avant de le distribuer, vérifier les licences de ffmpeg (GPL) et de NVIDIA cuBLAS.
+
 ## Ce qui n'est pas dans ce dépôt
 
 Les modèles (1,7 Go), les transcripts et la liste d'attente restent sur le PC.
@@ -31,4 +42,5 @@ Les modèles (1,7 Go), les transcripts et la liste d'attente restent sur le PC.
 | `recuperation.py` | YouTube, X et LinkedIn |
 | `exploration.py` | Liste des vidéos d'une chaîne, d'une playlist ou d'une page |
 | `vocal.py` | Transcription du son sur le PC |
+| `construire.py` | Fabrication de l'exécutable |
 | `test_transcripts.py` | Tests : `.venv\Scripts\python.exe -m unittest` |

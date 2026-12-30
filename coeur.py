@@ -3,10 +3,17 @@
 import html
 import os
 import re
+import sys
 import unicodedata
 from dataclasses import dataclass
 from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlsplit
+
+# En exécutable, les fichiers du programme sont dans `_internal`, et ce qui est lourd ou
+# personnel (modèles, réglages, textes) reste à côté du .exe.
+EXECUTABLE = getattr(sys, "frozen", False)
+RESSOURCES = Path(__file__).resolve().parent
+PROGRAMME = Path(sys.executable).resolve().parent if EXECUTABLE else RESSOURCES
 
 SECONDES_PAR_PARAGRAPHE = 30
 LONGUEUR_MAX_NOM = 120

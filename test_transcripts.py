@@ -395,6 +395,10 @@ class Transcription(unittest.TestCase):
             self.assertEqual(len(moteurs), attendu)
             self.assertTrue(moteurs[-1][1].endswith("vocal.py"))  # le processeur, toujours en dernier
 
+    def test_moteur_de_secours_de_l_executable(self):
+        with mock.patch("vocal.coeur.EXECUTABLE", True), mock.patch("vocal.sys.executable", "T.exe"):
+            self.assertEqual(list(vocal._moteurs("son.wav"))[-1], ["T.exe", "--processeur", "son.wav"])
+
     def test_heure_du_processeur(self):
         ligne = f"[{vocal._heure(0)} --> {vocal._heure(360525)}]  x"
         self.assertEqual(vocal._secondes(*vocal.PHRASE.match(ligne).groups()[4:8]), 3605.25)
