@@ -612,15 +612,30 @@ class FileDAttente(AvecDossier):
         self.attendre(lambda: not self.etats())
         self.assertIsNone(self.atelier.etat()["pause_youtube"])
 
-    def test_attente_courte_seulement_apres_une_reprise_utile(self):
-        self.remplacer("atelier.REPRISE_UTILE", new=2)
+    def test_attente_jamais_plus_d_une_heure(self):
+        self.reponses[f"youtube:{ID}"] = recuperation.Bloque("bloqué")
         def bloquer_apres(recues):
             self.atelier._pause["recues"] = recues
-            tache = atelier.Tache(youtube(), etat="cours")
-            self.reponses[f"youtube:{ID}"] = recuperation.Bloque("bloqué")
-            self.atelier._traiter(tache)
+            self.atelier._traiter(atelier.Tache(youtube(), etat="cours"))
             return round((self.atelier._pause["jusqu_a"] - time.time()) / 60)
-        self.assertEqual([bloquer_apres(n) for n in (0, 1, 0, 0, 0, 2, 1)], [30, 60, 120, 240, 240, 30, 60])
+        self.assertEqual([bloquer_apres(n) for n in (0, 0, 0, 1, 0)], [30, 60, 60, 30, 60])
+        self.assertIn("bloqué", (self.dossier / "erreurs.log").read_text(encoding="utf-8"))
+        # Une longue attente gardée par une ancienne version est raccourcie.
+        self.atelier._pause["jusqu_a"] = time.time() + 4 * 3600
+        self.atelier.ajouter([youtube()])
+        self.assertLess(self.nouvel_atelier()._pause["jusqu_a"] - time.time(), 3601)
+
+    def test_video_refusee_deux_fois_laisse_passer_les_autres(self):
+        self.remplacer("atelier.RECUL_APRES_BLOCAGE", new=2)
+        self.atelier.ajouter([youtube(f"video{n:06d}") for n in range(4)])
+        a, b, c, d = self.etats()
+        self.reponses[a] = recuperation.Bloque("bloqué")
+        for attendu in ([a, b, c, d], [b, c, a, d]):
+            self.atelier._traiter(self.atelier._taches[a])
+            self.assertEqual(list(self.etats()), attendu)
+        self.assertTrue(self.atelier.occupe())
+        self.atelier.retirer_tout("attente")
+        self.assertFalse(self.atelier.occupe())
 
     def test_ordre_et_retrait_de_l_attente(self):
         self.atelier.ajouter([youtube(f"video{n:06d}") for n in range(4)])

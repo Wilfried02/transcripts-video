@@ -5,6 +5,7 @@ import json
 import os
 import sys
 import tempfile
+import threading
 import time
 import traceback
 import webbrowser
@@ -236,6 +237,28 @@ def _habiller(fenetre):
         pass
 
 
+class _Alimentation(ctypes.Structure):
+    _fields_ = [("secteur", ctypes.c_ubyte), ("batterie", ctypes.c_ubyte), ("charge", ctypes.c_ubyte),
+                ("economie", ctypes.c_ubyte), ("reste", ctypes.c_ulong), ("total", ctypes.c_ulong)]
+
+
+def _sur_secteur():
+    etat = _Alimentation()
+    return bool(ctypes.windll.kernel32.GetSystemPowerStatus(ctypes.byref(etat))) and etat.secteur == 1
+
+
+def _garder_eveille(atelier):
+    """Empêche la veille automatique tant qu'il reste du travail et que le PC est branché.
+
+    L'écran peut s'éteindre. Fermer le capot ou choisir « Mettre en veille » marche toujours.
+    """
+    while True:
+        travail = atelier.occupe() and _sur_secteur()
+        # ES_CONTINUOUS, avec ES_SYSTEM_REQUIRED pendant le travail ; Windows l'oublie à la fermeture.
+        ctypes.windll.kernel32.SetThreadExecutionState(0x80000001 if travail else 0x80000000)
+        time.sleep(20)
+
+
 def _deja_ouverte():
     """Une seule fenêtre à la fois : si elle existe, on la ramène devant."""
     noyau, bureau = ctypes.WinDLL("kernel32", use_last_error=True), ctypes.WinDLL("user32")
@@ -269,6 +292,7 @@ def principal():
     fenetre.events.shown += lambda: _habiller(fenetre)
     fenetre.events.loaded += chargee
     atelier.demarrer()
+    threading.Thread(target=_garder_eveille, args=(atelier,), daemon=True).start()
     webview.start(icon=str(LOGO), localization={
         "global.quitConfirmation": "Une transcription est en cours. Si tu fermes, elle "
                                    "recommencera à zéro à la prochaine ouverture."})

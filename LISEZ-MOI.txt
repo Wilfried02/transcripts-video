@@ -69,8 +69,9 @@ ATTENTION
 
 SI ÇA NE MARCHE PAS
 - « YouTube limite les demandes » : le programme attend, puis réessaie tout seul
-  (30 minutes, puis 1 h, 2 h, 4 h). Laisse la fenêtre ouverte. Si tu la fermes,
-  les vidéos en attente seront reprises à la prochaine ouverture.
+  (après 30 minutes ou 1 h). Laisse la fenêtre ouverte, le PC branché et le capot
+  ouvert : il ne se mettra pas en veille tout seul. Si tu fermes la fenêtre, les
+  vidéos en attente seront reprises à la prochaine ouverture.
 - Un site échoue plusieurs jours de suite : il a sans doute changé.
   Il faut alors une nouvelle version du .exe. Version Python : ferme la fenêtre, supprime le dossier « .venv » qui est ici, puis relance
   « transcripts.cmd » : il installe les dernières versions.

@@ -143,12 +143,12 @@ function montrerChoix(pages) {
 
 const coches = (selecteur) => [...document.querySelectorAll(`#c-groupes li:not([hidden]) input${selecteur}`)];
 
-/** Mesuré le 30 décembre 2026 : une vidéo par minute, puis 25 par heure avec les blocages de YouTube. */
+/** Mesuré fin décembre 2026 : une vidéo par minute, puis de 3 à 30 par heure avec les blocages. */
 function dureePrevue() {
   const videos = document.querySelectorAll('#c-groupes input:checked[value^="youtube:"]').length;
   if (videos < 6) return "";
   if (videos <= 30) return ` Compte environ ${videos} minutes, fenêtre ouverte, si YouTube ne bloque pas.`;
-  return ` Compte environ ${Math.round(videos / 25) || 1} h, fenêtre ouverte : YouTube impose des pauses sur les longues listes.`;
+  return " Compte plusieurs heures, parfois plusieurs jours : YouTube bloque souvent les longues listes, et le programme attend puis reprend tout seul.";
 }
 
 function compterChoix() {
@@ -522,7 +522,7 @@ async function rafraichir() {
   $("pause").hidden = !(etat.pause_youtube && enAttente().some((t) => t.genre === "youtube"));
   if (etat.pause_youtube) {
     ecrire($("pause-texte"), "YouTube a bloqué ta connexion après trop de demandes. Reprise automatique à "
-      + `${heureLisible(etat.pause_youtube)} si la fenêtre reste ouverte. Si un essai anticipé échoue, l'attente suivante sera plus longue.`);
+      + `${heureLisible(etat.pause_youtube)} si la fenêtre reste ouverte. Laisse le PC branché et le capot ouvert : il ne se mettra pas en veille tout seul.`);
   }
   montrerDossier();
   montrerFile();

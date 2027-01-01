@@ -14,11 +14,11 @@ PAUSE_ENTRE_VIDEOS = 5  # secondes entre deux vidéos YouTube, pour ne pas être
 # avec 15 s, blocage à la 9e vidéo ; avec 45 s, 17 vidéos de suite sans blocage.
 PAUSE_LENTE = 45
 LONGUE_LISTE = 5
-# Quand YouTube bloque : attendre de plus en plus longtemps avant de réessayer (minutes).
-# Mesuré le même jour, toujours avec 30 minutes d'attente : 34 vidéos, puis 30, 8, 5 et 1. L'attente
-# ne revient donc à 30 minutes que si la reprise a été vraiment utile.
-ATTENTES_BLOCAGE = (30, 60, 120, 240)
-REPRISE_UTILE = 15  # vidéos reçues entre deux blocages
+# Quand YouTube bloque (minutes) : 30 si la dernière reprise a donné au moins un texte, sinon 60.
+# Mesuré du 30 décembre 2026 au 1er janvier 2027 : après environ 30 minutes d'attente, de 1 à 34
+# vidéos ; après 2, 4 et 15 heures, 3, 2 et 1. Attendre plus d'une heure ne sert donc à rien.
+ATTENTES_BLOCAGE = (30, 60)
+RECUL_APRES_BLOCAGE = 10  # places perdues par une vidéo refusée deux fois de suite
 
 # Deux files indépendantes : une longue transcription ne retarde pas YouTube, et inversement.
 FILES = {"youtube": ("youtube",), "autres": ("x", "linkedin", "fichier")}
@@ -68,6 +68,19 @@ class Atelier:
         if self._fils:
             self._fils[-1].join(3)  # le temps d'effacer le son téléchargé
 
+    def _reculer(self, cle):
+        """Fait passer quelques vidéos devant celle-ci (verrou tenu)."""
+        cles = list(self._taches)
+        if cle in cles:
+            rang = cles.index(cle)
+            cles.insert(rang + RECUL_APRES_BLOCAGE, cles.pop(rang))
+            self._taches = {c: self._taches[c] for c in cles}
+
+    def occupe(self):
+        """Vrai s'il reste des vidéos à traiter, même pendant une pause de YouTube."""
+        with self._verrou:
+            return any(t.etat in ("attente", "cours") for t in self._taches.values())
+
     def en_transcription(self):
         with self._verrou:
             return any(t.etat == "cours" and t.source.genre != "youtube" for t in self._taches.values())
@@ -79,6 +92,7 @@ class Atelier:
                 source = coeur.Source(**t.pop("source"))
                 self._taches[source.cle] = Tache(source=source, **t)
             self._pause.update(donnees["pause"])
+            self._pause["jusqu_a"] = min(self._pause["jusqu_a"], time.time() + ATTENTES_BLOCAGE[-1] * 60)
         except (OSError, ValueError, KeyError, TypeError):
             pass  # première ouverture, ou mémoire abîmée : on repart de zéro
 
@@ -246,7 +260,8 @@ class Atelier:
                     tache.etat, tache.message, tache.part = "cours", "démarrage", None
                     self._change()
                     return tache
-                self._verrou.wait(delai)
+                # Par petites étapes : après une mise en veille du PC, l'heure a sauté.
+                self._verrou.wait(None if delai is None else min(delai, 20))
         return None
 
     def _boucle(self, file):
@@ -298,15 +313,18 @@ class Atelier:
             with self._verrou:
                 self._taches.pop(cle, None)
                 self.ajouter(erreur.sources)
-        except recuperation.Bloque:
+        except recuperation.Bloque as erreur:
             with self._verrou:
+                self._noter_erreur(cle, erreur)
                 # La vidéo n'est pas en échec : elle repassera, avec toutes celles qui attendent.
-                rang = 0 if self._pause["recues"] >= REPRISE_UTILE else self._pause["rang"]
+                rang = 0 if self._pause["recues"] else self._pause["rang"]
                 rang = min(rang, len(ATTENTES_BLOCAGE) - 1)
                 self._pause = {"jusqu_a": time.time() + ATTENTES_BLOCAGE[rang] * 60, "rang": rang + 1,
                                "recues": 0}
                 self._ralenti = True
                 tache.etat, tache.message, tache.part = "attente", "", None
+                if rang:
+                    self._reculer(cle)  # si c'est elle qui pose problème, qu'elle n'arrête pas les autres
                 if tache.arretee:
                     self._taches.pop(cle, None)
                 self._change()
